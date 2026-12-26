@@ -1,11 +1,11 @@
 "use client";
 
 import { useState, useEffect } from "react";
-import { fetchNotes, createNote, deleteNote } from "@/lib/api";
-import type { Note, NoteTag } from "@/types/note";
+import { fetchNotes } from "@/lib/api";
+import type { Note } from "@/types/note";
 import css from "./NotesPage.module.css";
 import NoteList from "@/components/NoteList/NoteList";
-import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
+import { useQuery } from "@tanstack/react-query";
 import Pagination from "@/components/Pagination/Pagination";
 import Modal from "@/components/Modal/Modal";
 import SearchBox from "@/components/SearchBox/SearchBox";
@@ -17,8 +17,6 @@ function NotesClient() {
 
   const [query, setQuery] = useState<string>("");
   const [debouncedQuery, setDebouncedQuery] = useState<string>("");
-
-  const queryClient = useQueryClient();
 
   // ✅ debounce
   useEffect(() => {
@@ -37,40 +35,6 @@ function NotesClient() {
 
   const onClose = () => {
     setModalIsOpen(false);
-  };
-
-  const createNoteMutation = useMutation({
-    mutationFn: (values: { title: string; content: string; tag: NoteTag }) =>
-      createNote(values),
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ["notes"] });
-      onClose();
-    },
-    onError: () => {
-      alert("Ошибка при сохранении заметки, попробуйте снова");
-    },
-  });
-
-  const deleteNoteMutation = useMutation({
-    mutationFn: (id: string) => deleteNote(id),
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ["notes"] });
-    },
-    onError: () => {
-      alert("Ошибка при удалении заметки, попробуйте снова");
-    },
-  });
-
-  const handleCreateNote = async (values: {
-    title: string;
-    content: string;
-    tag: NoteTag;
-  }) => {
-    await createNoteMutation.mutateAsync(values);
-  };
-
-  const handleDeleteNote = async (id: string) => {
-    await deleteNoteMutation.mutateAsync(id);
   };
 
   const openModal = () => {
@@ -103,12 +67,12 @@ function NotesClient() {
 
       {modalIsOpen && (
         <Modal onClose={onClose}>
-          <NoteForm onSubmit={handleCreateNote} onCancel={onClose} />
+          <NoteForm onCancel={onClose} />
         </Modal>
       )}
 
       {data?.notes && data.notes.length > 0 && (
-        <NoteList notes={data.notes} onDelete={handleDeleteNote} />
+        <NoteList notes={data.notes} />
       )}
     </div>
   );
